@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Schlosserei Chromik GbR – Konfigurator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['ui-sans-serif','system-ui','-apple-system','Segoe UI','Roboto','Ubuntu','Cantarell','Noto Sans','Helvetica Neue','Arial','Apple Color Emoji','Segoe UI Emoji'] }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <style>
+    html, body { height: 100%; }
+    .tab-active { background-color: rgb(243 244 246); }
+    .label { @apply text-sm font-medium text-gray-700; }
+    .input { @apply w-full border rounded-lg px-3 py-2; }
+    .section { @apply grid grid-cols-1 md:grid-cols-2 gap-3; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
+    <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold">Schlosserei Chromik GbR – Konfigurator</h1>
+        <p class="text-sm text-gray-600">Unverbindliche CA‑Richtpreise · Finale Angebote nach Aufmaß & technischer Prüfung</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <label class="text-xs">Preisfaktor (±%)</label>
+          <input id="preisFaktorPct" type="number" step="1" value="0" class="w-24 border rounded-lg px-2 py-1" />
+        </div>
+        <span class="text-xs bg-gray-200 rounded-full px-2 py-1">v0.3 – Standalone</span>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <div class="w-full">
+      <div class="grid grid-cols-4 gap-2">
+        <button data-tab="gelaender" class="tab-active rounded-xl border px-3 py-2 text-sm">Geländer</button>
+        <button data-tab="treppe" class="rounded-xl border px-3 py-2 text-sm">Treppe</button>
+        <button data-tab="vordach" class="rounded-xl border px-3 py-2 text-sm">Vordach</button>
+        <button data-tab="glas" class="rounded-xl border px-3 py-2 text-sm">Glas</button>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div id="content" class="space-y-6">
+      <!-- Geländer -->
+      <div data-content="gelaender" class="space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center gap-3">
+            <h3 class="text-lg font-semibold">Grundparameter</h3>
+            <span class="text-xs bg-gray-100 rounded px-2 py-0.5">lfm‑basierte Kalkulation</span>
+          </div>
+          <div class="section">
+            <div><label class="label">Länge (lfm)</label><input id="g_laenge" type="number" min="0" step="0.1" value="4" class="input"></div>
+            <div><label class="label">Höhe (m)</label><input id="g_hoehe" type="number" min="0.8" step="0.05" value="1.0" class="input"></div>
+            <div>
+              <label class="label">Material</label>
+              <select id="g_material" class="input">
+                <option value="stahlVZ">Stahl verzinkt/pulverbeschichtet</option>
+                <option value="stahlLack">Stahl lackiert</option>
+                <option value="edelstahl">Edelstahl</option>
+                <option value="alu">Aluminium</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Füllung</label>
+              <select id="g_fuellung" class="input">
+                <option value="waagerecht">Waagerecht</option>
+                <option value="senkrecht">Senkrecht</option>
+                <option value="glas">Glas</option>
+                <option value="lochblech">Lochblech</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Profil</label>
+              <select id="g_profil" class="input">
+                <option value="vierkant">Vierkantrohr</option>
+                <option value="rundrohr">Rundrohr</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Profilgröße</label>
+              <select id="g_profilsize" class="input">
+                <option value="50x50x3">50x50x3</option>
+                <option value="40x40x3">40x40x3</option>
+                <option value="60x40x3">60x40x3</option>
+                <option value="60x60x3">60x60x3</option>
+              </select>
+            </div>
+            <div><label class="label">Ecken (Stk)</label><input id="g_ecken" type="number" min="0" step="1" value="2" class="input"></div>
+            <div>
+              <label class="label">Oberfläche</label>
+              <select id="g_besch" class="input">
+                <option value="pulverbeschichtet">Pulverbeschichtet</option>
+                <option value="verzinkt">Verzinkt</option>
+                <option value="roh">Rohstahl</option>
+              </select>
+            </div>
+            <div id="g_glas_wrap" style="display:none;">
+              <label class="label">Glas (Typ)</label>
+              <select id="g_glasTyp" class="input">
+                <option value="vsg88">VSG 8.8</option>
+                <option value="esg12">ESG 12 mm</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">RAL-Farbe</label>
+              <select id="g_ral" class="input">
+                <option>RAL 7016 anthrazit</option>
+                <option>RAL 7015 schiefergrau</option>
+                <option>RAL 9007 graualuminium</option>
+                <option>RAL 9005 tiefschwarz</option>
+                <option>RAL 9016 verkehrsweiß</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 pt-2">
+              <input id="g_sonderton" type="checkbox" class="h-4 w-4">
+              <label class="text-sm" for="g_sonderton">Sonderton (Aufpreis)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="space-y-1">
+            <div class="font-semibold">Positionsübersicht</div>
+            <ul class="list-disc ml-5" id="g_pos_list"></ul>
+          </div>
+          <div class="space-y-1">
+            <div class="font-semibold">Leistung vor Ort</div>
+            <ul class="list-disc ml-5" id="g_site_list"></ul>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between"><span>Zwischensumme (netto)</span><strong id="g_netto"></strong></div>
+            <div class="flex justify-between text-gray-600"><span>zzgl. MwSt. (19 %)</span><span id="g_mwst"></span></div>
+            <div class="flex justify-between text-lg"><span>Gesamt (brutto)</span><strong id="g_brutto"></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Treppe -->
+      <div data-content="treppe" class="space-y-6 hidden">
+        <div class="space-y-2">
+          <div class="flex items-center gap-3">
+            <h3 class="text-lg font-semibold">Geometrie & Optionen</h3>
+            <span class="text-xs bg-gray-100 rounded px-2 py-0.5">Stufenbasierte Kalkulation</span>
+          </div>
+          <div class="section">
+            <div><label class="label">Stufen (Stk)</label><input id="t_stufen" type="number" min="1" step="1" value="12" class="input"></div>
+            <div>
+              <label class="label">Stufenart</label>
+              <select id="t_stufenArt" class="input">
+                <option value="gitterrost">Gitterrost</option>
+                <option value="blechRiffel">Riffelblech</option>
+                <option value="holzBuche">Holz Buche</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2 pt-2"><input id="t_lt" type="checkbox" checked class="h-4 w-4"><label class="text-sm" for="t_lt">Längsträger (Aufpreis)</label></div>
+            <div class="flex items-center gap-2"><input id="t_podest" type="checkbox" class="h-4 w-4"><label class="text-sm" for="t_podest">Podest (Aufpreis)</label></div>
+            <div><label class="label">Geländer (lfm, optional)</label><input id="t_gelaender" type="number" min="0" step="0.5" value="0" class="input"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div><div class="font-semibold">Positionsübersicht</div><ul class="list-disc ml-5" id="t_pos"></ul></div>
+          <div><div class="font-semibold">Leistung vor Ort</div><ul class="list-disc ml-5" id="t_site"></ul></div>
+          <div class="bg-gray-50 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between"><span>Zwischensumme (netto)</span><strong id="t_netto"></strong></div>
+            <div class="flex justify-between text-gray-600"><span>zzgl. MwSt. (19 %)</span><span id="t_mwst"></span></div>
+            <div class="flex justify-between text-lg"><span>Gesamt (brutto)</span><strong id="t_brutto"></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vordach -->
+      <div data-content="vordach" class="space-y-6 hidden">
+        <div class="space-y-2">
+          <div class="flex items-center gap-3">
+            <h3 class="text-lg font-semibold">Abmessungen & Optionen</h3>
+            <span class="text-xs bg-gray-100 rounded px-2 py-0.5">m²‑basierte Kalkulation</span>
+          </div>
+          <div class="section">
+            <div><label class="label">Breite (m)</label><input id="v_breite" type="number" min="0.5" step="0.1" value="2.0" class="input"></div>
+            <div><label class="label">Tiefe (m)</label><input id="v_tiefe" type="number" min="0.5" step="0.1" value="1.0" class="input"></div>
+            <div><label class="label">Konsolen (Stk)</label><input id="v_konsolen" type="number" min="0" step="1" value="2" class="input"></div>
+            <div class="flex items-center gap-2 pt-2"><input id="v_ablauf" type="checkbox" checked class="h-4 w-4"><label class="text-sm" for="v_ablauf">Ablauf/Rinne</label></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div><div class="font-semibold">Positionsübersicht</div><ul class="list-disc ml-5" id="v_pos"></ul></div>
+          <div><div class="font-semibold">Leistung vor Ort</div><ul class="list-disc ml-5" id="v_site"></ul></div>
+          <div class="bg-gray-50 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between"><span>Zwischensumme (netto)</span><strong id="v_netto"></strong></div>
+            <div class="flex justify-between text-gray-600"><span>zzgl. MwSt. (19 %)</span><span id="v_mwst"></span></div>
+            <div class="flex justify-between text-lg"><span>Gesamt (brutto)</span><strong id="v_brutto"></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Glas -->
+      <div data-content="glas" class="space-y-6 hidden">
+        <div class="space-y-2">
+          <div class="flex items-center gap-3">
+            <h3 class="text-lg font-semibold">Glaszuschnitt</h3>
+            <span class="text-xs bg-gray-100 rounded px-2 py-0.5">m²‑basierte Kalkulation</span>
+          </div>
+          <div class="section">
+            <div><label class="label">Fläche (m²)</label><input id="gl_m2" type="number" min="0.1" step="0.1" value="2.4" class="input"></div>
+            <div>
+              <label class="label">Glas-Typ</label>
+              <select id="gl_typ" class="input">
+                <option value="vsg88">VSG 8.8</option>
+                <option value="esg12">ESG 12 mm</option>
+              </select>
+            </div>
+            <div><label class="label">Bohrungen (Stk)</label><input id="gl_bohr" type="number" min="0" step="1" value="0" class="input"></div>
+            <div><label class="label">Kanten (lfm, poliert)</label><input id="gl_kante" type="number" min="0" step="0.1" value="0" class="input"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div><div class="font-semibold">Positionsübersicht</div><ul class="list-disc ml-5" id="gl_pos"></ul></div>
+          <div><div class="font-semibold">Leistung/Lieferung</div><ul class="list-disc ml-5" id="gl_site"></ul></div>
+          <div class="bg-gray-50 rounded-xl p-3 space-y-1">
+            <div class="flex justify-between"><span>Zwischensumme (netto)</span><strong id="gl_netto"></strong></div>
+            <div class="flex justify-between text-gray-600"><span>zzgl. MwSt. (19 %)</span><span id="gl_mwst"></span></div>
+            <div class="flex justify-between text-lg"><span>Gesamt (brutto)</span><strong id="gl_brutto"></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kontakt & Aktionen -->
+      <div class="rounded-2xl border bg-white shadow-sm">
+        <div class="p-4 md:p-6 space-y-4">
+          <h3 class="text-lg font-semibold">Kontaktdaten & Anfrage</h3>
+          <div class="section">
+            <div><label class="label">Name</label><input id="k_name" class="input"></div>
+            <div><label class="label">E‑Mail</label><input id="k_email" type="email" class="input"></div>
+            <div><label class="label">Telefon</label><input id="k_tel" class="input"></div>
+            <div><label class="label">Adresse (optional)</label><input id="k_addr" class="input"></div>
+            <div><label class="label">Entfernung (km) vom Standort</label><input id="k_km" type="number" step="1" value="0" class="input"></div>
+            <div><label class="label">Wunschtermin Aufmaß</label><input id="k_termin" type="datetime-local" class="input"></div>
+            <div class="md:col-span-2"><label class="label">Bemerkung</label><textarea id="k_bem" rows="3" class="input"></textarea></div>
+            <div class="flex items-start gap-2 md:col-span-2"><input id="k_dsgvo" type="checkbox" class="h-4 w-4"><label for="k_dsgvo" class="text-sm leading-tight">Ich stimme zu, dass meine Angaben zur Kontaktaufnahme und für Rückfragen gespeichert werden. (DSGVO)</label></div>
+          </div>
+          <div class="flex flex-col md:flex-row gap-3 md:items-center md:justify-between">
+            <div class="text-sm text-gray-600">
+              <div>Gesamtschätzung: <strong id="sum_netto">–</strong> netto / <strong id="sum_brutto">–</strong> brutto</div>
+              <div>Hinweis: Alle Angaben ohne Gewähr; endgültige Prüfung nach Aufmaß, Normen (z. B. DIN 18065) und Statik.</div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn_json" class="border rounded-lg px-3 py-2">Konfiguration als JSON</button>
+              <button id="btn_pdf" class="border rounded-lg px-3 py-2">Angebot als PDF</button>
+              <a id="btn_mail" class="bg-black text-white rounded-lg px-3 py-2 opacity-50 pointer-events-none">Anfrage per E‑Mail senden</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="text-xs text-gray-500 text-center pt-4 pb-8">
+        © <span id="year"></span> Schlosserei Chromik GbR · Richtpreise · Endgültige Angebote nur nach Vor‑Ort‑Aufmaß & Statikprüfung · Alle Angaben ohne Gewähr
+      </footer>
+    </div>
+  </div>
+
+<script>
+// -------------------- PREISE & HILFSFUNKTIONEN --------------------
+const KONTAKT_EMAIL = "raphael@schlosserei-chromik.de";
+
+const PRICING_DEFAULTS = {
+  montage: { proMeter: 60, mindest: 180 },
+  anfahrt: { pauschalMin: 60, perKm: 1.2, freikm: 25 },
+  gelo: {
+    stahlLack: 280, stahlVZ: 330, edelstahl: 520, alu: 380,
+    fuellung: { waagerecht: 0, senkrecht: 20, glas: 180, lochblech: 90 },
+    pfosten: 65, ecke: 60,
+    beschichtung: { roh: 0, verzinkt: 40, pulverbeschichtet: 65 },
+    glasMaterial: { vsg88: 180, esg12: 140 },
+    profilFaktorVierkant: { "40x40x3":1.00, "50x50x3":1.15, "60x40x3":1.10, "60x60x3":1.25 },
+    profilFaktorRund: { "Ø42.4x2.0":1.05, "Ø48.3x2.0":1.12, "Ø33.7x2.0":0.95 }
+  },
+  treppe: { grundrahmenProStufe:150, stufen:{gitterrost:65, blechRiffel:85, holzBuche:120}, laengentraegerAufpreis:220, podest:380, gelaenderProMeter:240 },
+  vordach: { tragwerkProM2:320, glasProM2:90, konsole:150, ablauf:70 },
+  glas: { vsg88:180, esg12:140, bohrung:12, kantePoliert:25 },
+  ral: { sondertonSetup:80, sondertonProM:5 }
+};
+
+const EURO = n => new Intl.NumberFormat("de-DE",{style:"currency", currency:"EUR", maximumFractionDigits:0}).format(isFinite(n||0)?n:0);
+const number = (v, fb=0) => { const n = parseFloat(String(v||"").replace(",", ".")); return isFinite(n) ? n : fb; };
+const pfostenAnzahl = lfm => { if(!lfm||lfm<=0) return 0; const innen = Math.max(0, Math.floor(lfm/1.2)-1); return Math.max(2, innen+2); };
+const calcAnfahrt = km => { const d = number(km,0); const {pauschalMin, perKm, freikm} = PRICING_DEFAULTS.anfahrt; const zuschlag = Math.max(0, d - freikm)*perKm; return pauschalMin + zuschlag; };
+
+// -------------------- STATE --------------------
+const state = {
+  active: "gelaender",
+  g: { laenge:4, hoehe:1.0, material:"stahlVZ", fuellung:"waagerecht", profil:"vierkant", profilsz:"50x50x3", ecken:2, besch:"pulverbeschichtet", glasTyp:"vsg88", ral:"RAL 7016 anthrazit", sonderton:false },
+  t: { stufen:12, stufenArt:"gitterrost", lt:true, podest:false, gelaender:0 },
+  v: { breite:2.0, tiefe:1.0, konsolen:2, ablauf:true },
+  gl:{ m2:2.4, typ:"vsg88", bohr:0, kante:0 },
+  k:{ name:"", email:"", tel:"", addr:"", km:0, termin:"", bem:"", dsgvo:false },
+  faktorPct: 0
+};
+
+// -------------------- UI BINDINGS --------------------
+function qs(s){return document.querySelector(s)}
+function qsa(s){return Array.from(document.querySelectorAll(s))}
+
+function bindInputs(){
+  // Tabs
+  qsa('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>setTab(btn.dataset.tab)));
+  // Geländer
+  qs('#g_laenge').addEventListener('input', e=>{state.g.laenge = number(e.target.value,0); calcAll();});
+  qs('#g_hoehe').addEventListener('input', e=>{state.g.hoehe = number(e.target.value,1.0); calcAll();});
+  qs('#g_material').addEventListener('change', e=>{state.g.material = e.target.value; calcAll();});
+  qs('#g_fuellung').addEventListener('change', e=>{state.g.fuellung = e.target.value; document.getElementById('g_glas_wrap').style.display = (e.target.value==='glas')?'block':'none'; calcAll();});
+  qs('#g_profil').addEventListener('change', e=>{state.g.profil = e.target.value; // switch profile size options
+    const sel = qs('#g_profilsize');
+    sel.innerHTML = '';
+    const opts = e.target.value==='vierkant'? Object.keys(PRICING_DEFAULTS.gelo.profilFaktorVierkant): Object.keys(PRICING_DEFAULTS.gelo.profilFaktorRund);
+    opts.forEach(o=>{const op = document.createElement('option'); op.textContent=o; op.value=o; sel.appendChild(op);});
+    state.g.profilsz = opts[0];
+    calcAll();
+  });
+  qs('#g_profilsize').addEventListener('change', e=>{state.g.profilsz = e.target.value; calcAll();});
+  qs('#g_ecken').addEventListener('input', e=>{state.g.ecken = number(e.target.value,0); calcAll();});
+  qs('#g_besch').addEventListener('change', e=>{state.g.besch = e.target.value; calcAll();});
+  qs('#g_glasTyp').addEventListener('change', e=>{state.g.glasTyp = e.target.value; calcAll();});
+  qs('#g_ral').addEventListener('change', e=>{state.g.ral = e.target.value;});
+  qs('#g_sonderton').addEventListener('change', e=>{state.g.sonderton = e.target.checked; calcAll();});
+
+  // Treppe
+  qs('#t_stufen').addEventListener('input', e=>{state.t.stufen = number(e.target.value,1); calcAll();});
+  qs('#t_stufenArt').addEventListener('change', e=>{state.t.stufenArt = e.target.value; calcAll();});
+  qs('#t_lt').addEventListener('change', e=>{state.t.lt = e.target.checked; calcAll();});
+  qs('#t_podest').addEventListener('change', e=>{state.t.podest = e.target.checked; calcAll();});
+  qs('#t_gelaender').addEventListener('input', e=>{state.t.gelaender = number(e.target.value,0); calcAll();});
+
+  // Vordach
+  qs('#v_breite').addEventListener('input', e=>{state.v.breite = number(e.target.value,0); calcAll();});
+  qs('#v_tiefe').addEventListener('input', e=>{state.v.tiefe = number(e.target.value,0); calcAll();});
+  qs('#v_konsolen').addEventListener('input', e=>{state.v.konsolen = number(e.target.value,0); calcAll();});
+  qs('#v_ablauf').addEventListener('change', e=>{state.v.ablauf = e.target.checked; calcAll();});
+
+  // Glas
+  qs('#gl_m2').addEventListener('input', e=>{state.gl.m2 = number(e.target.value,0); calcAll();});
+  qs('#gl_typ').addEventListener('change', e=>{state.gl.typ = e.target.value; calcAll();});
+  qs('#gl_bohr').addEventListener('input', e=>{state.gl.bohr = number(e.target.value,0); calcAll();});
+  qs('#gl_kante').addEventListener('input', e=>{state.gl.kante = number(e.target.value,0); calcAll();});
+
+  // Kontakt
+  qs('#k_name').addEventListener('input', e=>{state.k.name = e.target.value; updateMailLink();});
+  qs('#k_email').addEventListener('input', e=>{state.k.email = e.target.value; updateMailLink();});
+  qs('#k_tel').addEventListener('input', e=>{state.k.tel = e.target.value; updateMailLink();});
+  qs('#k_addr').addEventListener('input', e=>{state.k.addr = e.target.value; updateMailLink();});
+  qs('#k_km').addEventListener('input', e=>{state.k.km = number(e.target.value,0); calcAll();});
+  qs('#k_termin').addEventListener('input', e=>{state.k.termin = e.target.value; updateMailLink();});
+  qs('#k_bem').addEventListener('input', e=>{state.k.bem = e.target.value; updateMailLink();});
+  qs('#k_dsgvo').addEventListener('change', e=>{state.k.dsgvo = e.target.checked; updateMailLink();});
+
+  // Faktor
+  qs('#preisFaktorPct').addEventListener('input', e=>{state.faktorPct = number(e.target.value,0); calcAll();});
+
+  // Buttons
+  qs('#btn_json').addEventListener('click', downloadJSON);
+  qs('#btn_pdf').addEventListener('click', downloadPDF);
+}
+
+function setTab(tab){
+  state.active = tab;
+  qsa('[data-tab]').forEach(b=>b.classList.toggle('tab-active', b.dataset.tab===tab));
+  qsa('[data-content]').forEach(c=>c.classList.toggle('hidden', c.dataset.content!==tab));
+  calcAll();
+}
+
+// -------------------- BERECHNUNGEN --------------------
+function geloCalc(){
+  const g = state.g;
+  const l = number(g.laenge,0);
+  const profilFaktor = g.profil==='vierkant'
+    ? (PRICING_DEFAULTS.gelo.profilFaktorVierkant[g.profilsz] || 1)
+    : (PRICING_DEFAULTS.gelo.profilFaktorRund[g.profilsz] || 1);
+  const basis = PRICING_DEFAULTS.gelo[g.material] * l * profilFaktor;
+  const fuell = PRICING_DEFAULTS.gelo.fuellung[g.fuellung] * l;
+  const besch = PRICING_DEFAULTS.gelo.beschichtung[g.besch] * l;
+  const pf = pfostenAnzahl(l) * PRICING_DEFAULTS.gelo.pfosten;
+  const ecken = number(g.ecken)*PRICING_DEFAULTS.gelo.ecke;
+  let glasMat = 0;
+  if (g.fuellung==='glas'){
+    glasMat = l * number(g.hoehe,1.0) * PRICING_DEFAULTS.gelo.glasMaterial[g.glasTyp];
+  }
+  const ralSetup = g.sonderton ? PRICING_DEFAULTS.ral.sondertonSetup : 0;
+  const ralProM = g.sonderton ? PRICING_DEFAULTS.ral.sondertonProM * l : 0;
+  const materialSumme = basis + fuell + besch + pf + ecken + glasMat + ralSetup + ralProM;
+  const montage = Math.max(PRICING_DEFAULTS.montage.mindest, l * PRICING_DEFAULTS.montage.proMeter);
+  const anfahrt = calcAnfahrt(state.k.km);
+  const netto = materialSumme + montage + anfahrt;
+  return { pfosten: pfostenAnzahl(l), positionen:{basis, fuell, besch, pf, ecken, glasMat, ralSetup, ralProM, montage, anfahrt}, netto, brutto: netto*1.19 };
+}
+
+function treppeCalc(){
+  const t=state.t;
+  const stufen = Math.max(1, Math.floor(number(t.stufen,0)));
+  const grund = stufen*PRICING_DEFAULTS.treppe.grundrahmenProStufe;
+  const stufenPreis = stufen*PRICING_DEFAULTS.treppe.stufen[t.stufenArt];
+  const traeger = t.lt ? PRICING_DEFAULTS.treppe.laengentraegerAufpreis : 0;
+  const podest = t.podest ? PRICING_DEFAULTS.treppe.podest : 0;
+  const gelaender = number(t.gelaender,0)*PRICING_DEFAULTS.treppe.gelaenderProMeter;
+  const montage = Math.max(PRICING_DEFAULTS.montage.mindest, stufen*20);
+  const anfahrt = calcAnfahrt(state.k.km);
+  const netto = grund + stufenPreis + traeger + podest + gelaender + montage + anfahrt;
+  return { positionen:{grund, stufenPreis, traeger, podest, gelaender, montage, anfahrt}, netto, brutto: netto*1.19 };
+}
+
+function vordachCalc(){
+  const v=state.v;
+  const m2 = Math.max(0, number(v.breite)*number(v.tiefe));
+  const tragwerk = m2*PRICING_DEFAULTS.vordach.tragwerkProM2;
+  const glas = m2*PRICING_DEFAULTS.vordach.glasProM2;
+  const konsolen = Math.max(0, Math.floor(number(v.konsolen)))*PRICING_DEFAULTS.vordach.konsole;
+  const ablauf = v.ablauf ? PRICING_DEFAULTS.vordach.ablauf : 0;
+  const montage = Math.max(PRICING_DEFAULTS.montage.mindest, m2*80);
+  const anfahrt = calcAnfahrt(state.k.km);
+  const netto = tragwerk + glas + konsolen + ablauf + montage + anfahrt;
+  return { m2, positionen:{tragwerk, glas, konsolen, ablauf, montage, anfahrt}, netto, brutto: netto*1.19 };
+}
+
+function glasCalc(){
+  const gl=state.gl;
+  const flaeche = Math.max(0, number(gl.m2));
+  const grund = flaeche*PRICING_DEFAULTS.glas[gl.typ];
+  const bohr = Math.max(0, Math.floor(number(gl.bohr)))*PRICING_DEFAULTS.glas.bohrung;
+  const kante = Math.max(0, number(gl.kante))*PRICING_DEFAULTS.glas.kantePoliert;
+  const montage = 0;
+  const anfahrt = calcAnfahrt(state.k.km);
+  const netto = grund + bohr + kante + montage + anfahrt;
+  return { positionen:{grund, bohr, kante, montage, anfahrt}, netto, brutto: netto*1.19 };
+}
+
+// -------------------- RENDER --------------------
+function renderGelaender(){
+  const r = geloCalc();
+  const ul = qs('#g_pos_list'); ul.innerHTML='';
+  const items = [
+    ['Basis (inkl. Profilfaktor)', r.positionen.basis],
+    ['Füllung', r.positionen.fuell],
+    ['Oberfläche', r.positionen.besch],
+    [`Pfosten (${r.pfosten} Stk)`, r.positionen.pf],
+    ['Ecken', r.positionen.ecken],
+    ['Glasmaterial', r.positionen.glasMat],
+    ['RAL‑Setup', r.positionen.ralSetup],
+    ['RAL‑Zuschlag lfm', r.positionen.ralProM],
+  ];
+  items.forEach(([k,v])=>{ if(v>0){ const li=document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; ul.appendChild(li); } });
+  const site = qs('#g_site_list'); site.innerHTML='';
+  [['Montage',r.positionen.montage], ['Anfahrt (km‑basiert)', r.positionen.anfahrt]].forEach(([k,v])=>{
+    const li = document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; site.appendChild(li);
+  });
+  const f = 1 + (number(qs('#preisFaktorPct').value,0)/100);
+  qs('#g_netto').textContent = EURO(r.netto);
+  qs('#g_mwst').textContent = EURO(r.netto*f*0.19);
+  qs('#g_brutto').textContent = EURO(r.netto*f*1.19);
+  return r.netto;
+}
+
+function renderTreppe(){
+  const r = treppeCalc();
+  const ul = qs('#t_pos'); ul.innerHTML='';
+  [['Grundrahmen', r.positionen.grund], ['Stufen', r.positionen.stufenPreis], ['Längsträger', r.positionen.traeger], ['Podest', r.positionen.podest], ['Treppengeländer', r.positionen.gelaender]].forEach(([k,v])=>{
+    if(v>0){ const li=document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; ul.appendChild(li); }
+  });
+  const site = qs('#t_site'); site.innerHTML='';
+  [['Montage', r.positionen.montage], ['Anfahrt (km‑basiert)', r.positionen.anfahrt]].forEach(([k,v])=>{
+    const li = document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; site.appendChild(li);
+  });
+  const f = 1 + (number(qs('#preisFaktorPct').value,0)/100);
+  qs('#t_netto').textContent = EURO(r.netto);
+  qs('#t_mwst').textContent = EURO(r.netto*f*0.19);
+  qs('#t_brutto').textContent = EURO(r.netto*f*1.19);
+  return r.netto;
+}
+
+function renderVordach(){
+  const r = vordachCalc();
+  const ul = qs('#v_pos'); ul.innerHTML='';
+  [['Tragwerk', r.positionen.tragwerk], ['Glas', r.positionen.glas], ['Konsolen', r.positionen.konsolen], ['Ablauf/Rinne', r.positionen.ablauf]].forEach(([k,v])=>{
+    if(v>0){ const li=document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; ul.appendChild(li); }
+  });
+  const site = qs('#v_site'); site.innerHTML='';
+  [['Montage', r.positionen.montage], ['Anfahrt (km‑basiert)', r.positionen.anfahrt]].forEach(([k,v])=>{
+    const li = document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; site.appendChild(li);
+  });
+  const f = 1 + (number(qs('#preisFaktorPct').value,0)/100);
+  qs('#v_netto').textContent = EURO(r.netto);
+  qs('#v_mwst').textContent = EURO(r.netto*f*0.19);
+  qs('#v_brutto').textContent = EURO(r.netto*f*1.19);
+  return r.netto;
+}
+
+function renderGlas(){
+  const r = glasCalc();
+  const ul = qs('#gl_pos'); ul.innerHTML='';
+  [['Glasgrundpreis', r.positionen.grund], ['Bohrungen', r.positionen.bohr], ['Kantenbearbeitung', r.positionen.kante]].forEach(([k,v])=>{
+    if(v>0){ const li=document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; ul.appendChild(li); }
+  });
+  const site = qs('#gl_site'); site.innerHTML='';
+  [['Anfahrt/Lieferpauschale (km‑basiert)', r.positionen.anfahrt]].forEach(([k,v])=>{
+    const li = document.createElement('li'); li.textContent = `${k}: ${EURO(v)}`; site.appendChild(li);
+  });
+  const f = 1 + (number(qs('#preisFaktorPct').value,0)/100);
+  qs('#gl_netto').textContent = EURO(r.netto);
+  qs('#gl_mwst').textContent = EURO(r.netto*f*0.19);
+  qs('#gl_brutto').textContent = EURO(r.netto*f*1.19);
+  return r.netto;
+}
+
+function updateSummary(){
+  let netto = 0;
+  if(state.active==='gelaender') netto = renderGelaender();
+  if(state.active==='treppe') netto = renderTreppe();
+  if(state.active==='vordach') netto = renderVordach();
+  if(state.active==='glas') netto = renderGlas();
+  const f = 1 + (number(qs('#preisFaktorPct').value,0)/100);
+  qs('#sum_netto').textContent = EURO(netto*f);
+  qs('#sum_brutto').textContent = EURO(netto*f*1.19);
+}
+
+function calcAll(){ updateSummary(); updateMailLink(); }
+
+function buildPayload(){
+  const payload = {
+    zeitpunkt: new Date().toISOString(),
+    kunde: state.k,
+    auswahl: { aktiv: state.active, gelaender: state.g, treppe: state.t, vordach: state.v, glas: state.gl },
+    preise: { faktorPct: number(state.faktorPct), // netto/brutto nach Aktivtab berechnet
+      aktivNetto: number(qs('#sum_netto').textContent.replace(/[^0-9,\.]/g,'')) || 0,
+      aktivBrutto: number(qs('#sum_brutto').textContent.replace(/[^0-9,\.]/g,'')) || 0
+    },
+    hinweis: "Automatische, unverbindliche Richtpreis‑Schätzung. Endpreis nach Aufmaß, Statik/Normen (z. B. DIN 18065, EN 1090) und technischer Prüfung durch Schlosserei Chromik GbR."
+  };
+  return payload;
+}
+
+function updateMailLink(){
+  const a = qs('#btn_mail');
+  if(state.k.dsgvo){
+    a.classList.remove('opacity-50','pointer-events-none');
+    const payload = buildPayload();
+    const subject = encodeURIComponent(`Konfigurator‑Anfrage (${state.active}) – ${state.k.name||'Unbekannt'}`);
+    const body = encodeURIComponent([
+      "Guten Tag Schlosserei Chromik GbR,","",
+      "ich sende Ihnen meine Konfiguration inkl. CA‑Schätzkalkulation:","",
+      JSON.stringify(payload,null,2),"",
+      `Name: ${state.k.name}`,
+      `E‑Mail: ${state.k.email}`,
+      `Telefon: ${state.k.tel}`,
+      `Adresse: ${state.k.addr}`,
+      `Entfernung: ${state.k.km||0} km`,
+      `Wunschtermin Aufmaß: ${state.k.termin||'-'}`,
+      "",
+      "Bitte um Rückmeldung und kurzfristigen Vor-Ort-Termin zum Aufmaß.",
+      "Viele Grüße",
+      state.k.name||""
+    ].join("\n"));
+    a.href = `mailto:${KONTAKT_EMAIL}?subject=${subject}&body=${body}`;
+  } else {
+    a.classList.add('opacity-50','pointer-events-none');
+    a.removeAttribute('href');
+  }
+}
+
+function downloadJSON(){
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(buildPayload(), null, 2));
+  const a = document.createElement("a");
+  a.href = dataStr;
+  a.download = `SchlossereiChromik_Konfiguration_${state.active}.json`;
+  a.click();
+}
+
+function downloadPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"pt" });
+  // Kopf
+  doc.setFillColor(240,240,240); doc.rect(0,0,595,80,'F');
+  doc.setFontSize(18); doc.text("Schlosserei Chromik GbR", 40, 35);
+  doc.setFontSize(10);
+  doc.text("Alles aus Metall – von funktional bis einzigartig", 40, 50);
+  doc.text("raphael@schlosserei-chromik.de · www.schlosserei-chromik.de", 360, 25, {align:"right"});
+  doc.text("Geislingen an der Steige · Tel. n.n.", 360, 40, {align:"right"});
+  const line=(y,l,r)=>{ doc.text(l,40,y); if(r) doc.text(r,520,y,{align:'right'}); return y+18; }
+  let y=100;
+  doc.setFontSize(14); doc.text("Unverbindliche Richtpreisschätzung",40,y); y+=14; doc.setFontSize(10);
+  const k=state.k;
+  y=line(y+10, `Datum: ${new Date().toLocaleDateString('de-DE')}`);
+  y=line(y, `Kunde: ${k.name||'-'}`);
+  y=line(y, `E-Mail: ${k.email||'-'}`);
+  y=line(y, `Telefon: ${k.tel||'-'}`);
+  y=line(y, `Adresse: ${k.addr||'-'}`);
+  y=line(y, `Entfernung: ${k.km||0} km`);
+  y=line(y, `Wunschtermin Aufmaß: ${k.termin||'-'}`);
+
+  // Konfiguration
+  y+=10; doc.setFontSize(12); doc.text("Konfiguration",40,y); y+=12; doc.setFontSize(10);
+  const payload = buildPayload();
+  const block = payload.auswahl.aktiv;
+  const cfg = payload.auswahl[block];
+  Object.entries(cfg).forEach(([kk,vv])=>{ y=line(y, `${kk}: ${vv}`); if(y>740){doc.addPage(); y=60;} });
+
+  // Summen
+  y+=10; doc.setFontSize(12); doc.text("Kalkulation",40,y); y+=12; doc.setFontSize(10);
+  const netto = number(document.getElementById('sum_netto').textContent.replace(/[^0-9,\.]/g,''),0);
+  const brutto = number(document.getElementById('sum_brutto').textContent.replace(/[^0-9,\.]/g,''),0);
+  const faktor = number(document.getElementById('preisFaktorPct').value,0);
+  y=line(y,"Zwischensumme (netto)", EURO(netto/(1+faktor/100)));
+  if (faktor!==0) y=line(y, `Preisfaktor (${faktor>0?'+':''}${faktor}%)`, EURO(netto - netto/(1+faktor/100)));
+  y=line(y, "MwSt (19%)", EURO(netto*0.19));
+  y=line(y, "Gesamt (brutto)", EURO(netto*1.19));
+
+  y+=16; doc.setFontSize(9);
+  doc.text("Hinweis: Automatische, unverbindliche Richtpreisschätzung. Endpreis nach Aufmaß, Normen (z.B. DIN 18065, EN 1090) und technischer Prüfung.", 40, y, {maxWidth:520});
+  doc.save(`SchlossereiChromik_Angebot_${block}.pdf`);
+}
+
+// -------------------- INIT --------------------
+document.getElementById('year').textContent = new Date().getFullYear();
+function initProfileSizeFor(profil){
+  const sel = qs('#g_profilsize'); sel.innerHTML='';
+  const opts = profil==='vierkant' ? Object.keys(PRICING_DEFAULTS.gelo.profilFaktorVierkant) : Object.keys(PRICING_DEFAULTS.gelo.profilFaktorRund);
+  opts.forEach(o=>{const op=document.createElement('option'); op.value=o; op.textContent=o; sel.appendChild(op);});
+  if (profil==='vierkant') sel.value = '50x50x3'; else sel.value = opts[0];
+  state.g.profilsz = sel.value;
+}
+
+function init(){
+  bindInputs();
+  initProfileSizeFor('vierkant');
+  document.getElementById('g_glas_wrap').style.display = 'none';
+  setTab('gelaender');
+}
+init();
+</script>
+</body>
+</html>
